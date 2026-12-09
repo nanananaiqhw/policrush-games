@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoliCrush Pink - Media Pembelajaran & Game Polinomial</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara permen & kuis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        display: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        pinkbg: '#FFF0F5',
+                        pinksoft: '#FFE4E1',
+                        pinkcard: '#FFFFFF',
+                        pinkborder: '#FFB6C1',
+                        pinkprimary: '#FF69B4',
+                        pinkdark: '#DB2777',
+                        pinkdeep: '#9D174D',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFF0F5;
+            background-image: radial-gradient(#FFB6C1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #374151;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #FF69B4 0%, #DB2777 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(219, 39, 119, 0.35);
+            transform: translateY(-2px);
+        }
+        .candy-cell {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .candy-cell:active {
+            transform: scale(0.9);
+        }
+        .candy-selected {
+            background-color: #FCE7F3 !important;
+            border: 3px solid #DB2777 !important;
+            transform: scale(1.12);
+            box-shadow: 0 0 15px rgba(219, 39, 119, 0.6);
+            z-index: 10;
+        }
+        @keyframes popAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .candy-pop {
+            animation: popAnim 0.35s ease-out forwards;
+        }
+        @keyframes floatScore {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
+        }
+        .floating-point {
+            animation: floatScore 0.9s ease-out forwards;
+            pointer-events: none;
+        }
+        .math-box {
+            font-family: 'Quicksand', sans-serif;
+            background: #FFF5F7;
+            border-left: 4px solid #DB2777;
+        }
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-size: 0.85em;
+            margin: 0 2px;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px;
+            line-height: 1.1;
+        }
+        .frac > span:last-child {
+            padding: 0 3px;
+            line-height: 1.1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Navigasi Utama -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-pink-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl">🍬</span>
+                    <div>
+                        <h1 class="font-display font-bold text-xl md:text-2xl text-[#DB2777] tracking-tight">PoliCrush <span class="text-[#FF69B4]">Pinky</span></h1>
+                        <p class="text-xs text-pink-500 font-medium">Media Belajar Interaktif &amp; Game Suku Banyak</p>
+                    </div>
+                </div>
+
+                <!-- Tab Navigasi -->
+                <nav class="flex flex-wrap justify-center gap-1.5 md:gap-2" id="navTabs">
+                    <button onclick="switchTab('tujuan')" id="tab-tujuan" class="tab-btn tab-active px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        🎯 Tujuan Pembelajaran
+                    </button>
+                    <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        📚 Materi Lengkap
+                    </button>
+                    <button onclick="switchTab('contoh')" id="tab-contoh" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        💡 Contoh Soal
+                    </button>
+                    <button onclick="switchTab('game')" id="tab-game" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200 flex items-center gap-1">
+                        🍭 Game Kuis (10)
+                    </button>
+                    <button onclick="switchTab('refleksi')" id="tab-refleksi" class="tab-btn bg-white hover:bg-pink-50 text-pink-700 px-3 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all duration-200 border border-pink-200">
+                        🌸 Refleksi Diri
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- 1. HALAMAN TUJUAN PEMBELAJARAN -->
+        <section id="sec-tujuan" class="tab-section space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 border-2 border-pink-200 shadow-lg relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 text-8xl opacity-15 select-none">🧁</div>
+                <span class="inline-block bg-pink-100 text-[#DB2777] text-xs font-bold px-3 py-1 rounded-full mb-3">✨ Selamat Datang di Dunia Polinomial!</span>
+                <h2 class="font-display font-bold text-2xl md:text-3xl text-[#DB2777] mb-3">Tujuan Pembelajaran</h2>
+                <p class="text-gray-600 mb-6 text-sm md:text-base">Setelah mempelajari materi lengkap dan menyelesaikan tantangan <strong>PoliCrush Game</strong>, peserta didik diharapkan mampu:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-[#FF69B4] text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">1</span>
+                        <p class="text-sm text-gray-700">Memahami pengertian, derajat, koefisien, dan suku tetap pada bentuk <strong>Polinomial (Suku Banyak)</strong>.</p>
+                    </div>
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-[#FF69B4] text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">2</span>
+                        <p class="text-sm text-gray-700">Melakukan operasi aljabar penjumlahan, pengurangan, perkalian, dan kesamaan polinomial dengan tepat.</p>
+                    </div>
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-[#FF69B4] text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">3</span>
+                        <p class="text-sm text-gray-700">Menentukan nilai polinomial menggunakan metode <strong>Substitusi</strong> maupun <strong>Skema Horner</strong>.</p>
+                    </div>
+                    <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-200 flex items-start gap-3">
+                        <span class="bg-[#FF69B4] text-white font-bold w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-sm">4</span>
+                        <p class="text-sm text-gray-700">Menerapkan <strong>Teorema Sisa</strong>, <strong>Teorema Faktor</strong>, dan <strong>Teorema Vieta</strong> untuk menyelesaikan masalah suku banyak.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <button onclick="switchTab('materi')" class="bg-[#DB2777] hover:bg-pink-700 text-white font-bold px-6 py-3 rounded-2xl shadow-md transition transform hover:-translate-y-0.5 text-sm">
+                        Mulai Belajar Materi 📚
+                    </button>
+                    <button onclick="switchTab('game')" class="bg-pink-100 hover:bg-pink-200 text-[#DB2777] font-bold px-6 py-3 rounded-2xl border border-pink-300 transition text-sm">
+                        Langsung Main PoliCrush 🍬
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN MATERI LENGKAP POLINOMIAL -->
+        <section id="sec-materi" class="tab-section hidden space-y-4">
+            <div class="bg-white rounded-3xl p-6 border-2 border-pink-200 shadow-md">
+                <h2 class="font-display font-bold text-2xl text-[#DB2777] mb-1">📚 Materi Lengkap Polinomial (Suku Banyak)</h2>
+                <p class="text-sm text-gray-500 mb-4">Klik setiap kartu materi di bawah ini untuk membuka penjelasan lengkapnya.</p>
+
+                <div class="space-y-3" id="accordionContainer">
+                    <!-- Materi 1 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(1)" class="w-full flex items-center justify-between p-4 bg-pink-50/80 hover:bg-pink-100/80 text-left font-display font-bold text-pink-900 transition">
+                            <span>1. Definisi, Bentuk Umum &amp; Derajat Polinomial</span>
+                            <span id="icon-acc-1" class="text-[#DB2777] text-xl font-bold">−</span>
+                        </button>
+                        <div id="body-acc-1" class="p-4 bg-white text-sm text-gray-700 space-y-3 border-t border-pink-100">
+                            <p><strong>Polinomial (Suku Banyak)</strong> dalam variabel <em>x</em> berderajat <em>n</em> adalah bentuk aljabar yang memiliki pangkat variabel berupa <strong>bilangan cacah</strong> (0, 1, 2, 3, ...).</p>
+                            <div class="math-box p-3.5 rounded-xl font-semibold text-pink-950 overflow-x-auto text-base">
+                                P(x) = a<sub>n</sub>x<sup>n</sup> + a<sub>n−1</sub>x<sup>n−1</sup> + ... + a<sub>2</sub>x<sup>2</sup> + a<sub>1</sub>x + a<sub>0</sub>
+                            </div>
+                            <ul class="list-disc pl-5 space-y-1.5">
+                                <li><strong>Derajat (n):</strong> Pangkat tertinggi dari variabel <em>x</em> (dengan syarat koefisien utama a<sub>n</sub> &ne; 0).</li>
+                                <li><strong>Koefisien:</strong> Bilangan pengali di depan variabel (a<sub>n</sub>, a<sub>n−1</sub>, ..., a<sub>1</sub>).</li>
+                                <li><strong>Suku Tetap / Konstanta (a<sub>0</sub>):</strong> Suku yang tidak memuat variabel <em>x</em>.</li>
+                                <li><em>Bukan Polinomial:</em> Bentuk seperti <span class="frac"><span>1</span><span>x</span></span> = x<sup>−1</sup> atau &radic;x = x<sup>1/2</sup> <strong>bukan</strong> polinomial karena pangkat variabelnya negatif atau pecahan.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Materi 2 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(2)" class="w-full flex items-center justify-between p-4 bg-pink-50/80 hover:bg-pink-100/80 text-left font-display font-bold text-pink-900 transition">
+                            <span>2. Operasi Aljabar &amp; Kesamaan Polinomial</span>
+                            <span id="icon-acc-2" class="text-[#DB2777] text-xl font-bold">+</span>
+                        </button>
+                        <div id="body-acc-2" class="hidden p-4 bg-white text-sm text-gray-700 space-y-2.5 border-t border-pink-100">
+                            <p><strong>a. Penjumlahan &amp; Pengurangan:</strong> Dilakukan dengan mengelompokkan dan mengoperasikan koefisien suku-suku yang sejenis (memiliki pangkat variabel yang sama).</p>
+                            <p><strong>b. Perkalian:</strong> Menggunakan sifat distributif dengan aturan eksponen x<sup>m</sup> &middot; x<sup>n</sup> = x<sup>m+n</sup>. Jika P(x) berderajat <em>m</em> dan Q(x) berderajat <em>n</em>, maka derajat hasil perkaliannya adalah <strong>m + n</strong>.</p>
+                            <p><strong>c. Kesamaan Polinomial (P(x) &equiv; Q(x)):</strong> Dua polinomial dikatakan identik/sama jika memiliki derajat yang sama dan koefisien-koefisien suku sejenisnya bernilai sama.</p>
+                        </div>
+                    </div>
+
+                    <!-- Materi 3 -->
+                    <div class="border-2 border-pink-100 rounded-2xl overflow-hidden">
+                        <button onclick="toggleAccordion(3)" class="w-full flex items-center justify-between p-4 bg-pink-50/80 hover:bg-pink-100/80 text-left font-display font-bold text-pink-900 transition">
+                            <span>3. Nilai Polinomial (Metode Substitusi &amp; Skema Horner)</span>
+                            <span id="icon-acc-3" class="text-[#DB2777] text-xl font-bold">+</span>
+                        </button>
+                        <div id="body-acc-3" class="hidden p-4 bg-white text-sm text-gray-700 space-y-3 border-t border-pink-100">
+                            <p>Untuk menentukan nilai P(k) saat x = k, terdapat dua cara:</p>
+                            <p><strong>1) Metode Substitusi:</strong> Mengganti setiap variabel <em>x</em> dengan bilangan <em>k</em> secara langsung lalu menghitung hasilnya.</p>
+                            <p><strong>2) Skema Horner (Cara Sintetik):</strong> Menyusun koefisien dari pangkat tertinggi hingga konstanta secara berurutan (jika ada pangkat yang tidak muncul, tulis koefisiennya <strong>0</strong>). Kalikan dengan <em>k</em> lalu jumlahkan ke bawah dari kiri ke kanan.</p>
+                            <div class="math-box p-3.
